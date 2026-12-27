@@ -62,9 +62,9 @@
         "-IC:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.12\\libraries\\Hash\\src",
         "@C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build/build_opt.h",
         "@C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build/file_opts",
-        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\launch_effect.cpp",
+        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\gameoflife.cpp",
         "-o",
-        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\launch_effect.cpp.o"
+        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\gameoflife.cpp.o"
       ],
       "defines": [
         "F_CPU=240000000L",

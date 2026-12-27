@@ -130,7 +130,7 @@ void launch_effect(int effect)
       break;
 
     case 16:
-      effect_smileyspin(2, 100, 2);
+      effect_smileyspin(0);
       break;
 
     case 17:
@@ -142,7 +142,7 @@ void launch_effect(int effect)
       break;
 
     case 19:
-      effect_smileyspin(2, 100, 1);
+      effect_smileyspin(1);
       break;
 
     case 20:
@@ -154,7 +154,7 @@ void launch_effect(int effect)
       break;
 
     case 22:
-      effect_smileyspin(2, 100, 2);
+      effect_smileyspin(2);
       break;
 
     case 23:

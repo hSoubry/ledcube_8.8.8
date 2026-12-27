@@ -48,6 +48,7 @@ void effect_stringfly2(char *str)
     // before placing the next character
     for (i = 0; i < 6; i++)
     {
+      if(changePattern) return;
       delay(framedelay_ms);
       shift(AXIS_Y, 1);
     }
@@ -765,6 +766,8 @@ void effect_axis_updown_randsuspend(char axis, int sleep, int invert)
     }
     // Draw the positions and take a nap
     draw_positions_axis(axis, positions, invert);
+
+    if(changePattern) return;
     delay(framedelay_ms);
   }
 
@@ -792,6 +795,7 @@ void effect_axis_updown_randsuspend(char axis, int sleep, int invert)
       }
     }
     draw_positions_axis(axis, positions, invert);
+    if(changePattern) return;
     delay(framedelay_ms);
   }
 }
@@ -1043,13 +1047,14 @@ void effect_wormsqueeze(int size, int axis, int direction)
   }
 }
 
-void effect_smileyspin(int count, int _delay, char bitmap)
+void effect_smileyspin(char bitmap)
 {
   unsigned char dybde[] = {0, 1, 2, 3, 4, 5, 6, 7, 1, 1, 2, 3, 4, 5, 6, 6, 2, 2, 3, 3, 4, 4, 5, 5, 3, 3, 3, 3, 4, 4, 4, 4};
   int d = 0;
   int flip = 0;
   int x, y, off;
-  for (int i = 0; i < count; i++)
+
+  while (!changePattern)
   {
     flip = 0;
     d = 0;
@@ -1088,7 +1093,8 @@ void effect_smileyspin(int count, int _delay, char bitmap)
           }
         }
       }
-      delay(_delay);
+      if(changePattern) return;
+      delay(framedelay_ms);
       fill(0x00);
     }
 
@@ -1129,7 +1135,7 @@ void effect_smileyspin(int count, int _delay, char bitmap)
           }
         }
       }
-      delay(_delay);
+      delay(framedelay_ms);
       fill(0x00);
     }
 
@@ -1170,7 +1176,7 @@ void effect_smileyspin(int count, int _delay, char bitmap)
           }
         }
       }
-      delay(_delay);
+      delay(framedelay_ms);
       fill(0x00);
     }
 
@@ -1211,7 +1217,7 @@ void effect_smileyspin(int count, int _delay, char bitmap)
           }
         }
       }
-      delay(_delay);
+      delay(framedelay_ms);
       fill(0x00);
     }
   }
@@ -1283,7 +1289,7 @@ void effect_path_text(char *str)
   unsigned char chr[5];
   unsigned char stripe;
 
-  while (*str)
+  while (*str && !changePattern)
   {
     font_getchar(*str++, chr);
 
@@ -1305,7 +1311,7 @@ void effect_path_text(char *str)
       delay(framedelay_ms);
       effect_pathmove(path_outer);
     }
-    
+
     for (z = 0; z < 8; z++)
     {
       clrvoxel(7, 0, z);
@@ -1314,11 +1320,12 @@ void effect_path_text(char *str)
     delay(framedelay_ms);
     effect_pathmove(path_outer);
   }
-  for (i = 0; i < 28; i++)
-  {
-    delay(framedelay_ms);
-    effect_pathmove(path_outer);
-  }
+  if (!changePattern)
+    for (i = 0; i < 28; i++)
+    {
+      delay(framedelay_ms);
+      effect_pathmove(path_outer);
+    }
 }
 
 void effect_path_bitmap(int _delay, char bitmap, int iterations)
