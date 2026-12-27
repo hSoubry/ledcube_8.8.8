@@ -1,0 +1,197 @@
+/*
+School : VTI Brugge
+Auteur : Jasper Soubry en ....
+
+*/
+
+#include <SPI.h>
+#include <math.h>
+
+#define KNOP_AAN_UIT 2
+#define KNOP_VERANDER 3
+#define ShiftRegister_RCK 10
+#define CubeEnable 4
+
+volatile uint8_t huidige_laag;
+volatile uint64_t laag_data[8];
+uint8_t laag_selectie[9] = { 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01, 0x00 };
+//uint8_t laag_selectie[9] = { 0x7F, 0xBF, 0xDF, 0xEF, 0xF7, 0xFB, 0xFD, 0xFE, 0xFF };
+bool CubeAan;
+bool KnopVeranderToestand, KnopVeranderVorigeToestand;
+uint8_t GekozenPatroon;
+
+
+void setup()
+{
+  //8Mhz SPI for shift reg communication
+  SPI.begin();
+  SPI.beginTransaction(SPISettings(8000000, LSBFIRST, SPI_MODE0));
+  pinMode(ShiftRegister_RCK, OUTPUT);
+  pinMode(KNOP_AAN_UIT, INPUT_PULLUP);
+  pinMode(KNOP_VERANDER, INPUT_PULLUP);
+  pinMode(CubeEnable, OUTPUT);
+
+  KnopVeranderVorigeToestand = digitalRead(KNOP_VERANDER);
+  //CubeAan = digitalRead(KNOP_AAN_UIT);
+  CubeAan = true;
+
+  GekozenPatroon = 0;
+  huidige_laag = 0;
+
+  reset();
+
+  // Timer 1 instellen. Werkt enkel op de Arduino nano Every
+  cli();                          // stop alle interrupts
+  unsigned int per_value = 249;   // PER register value for 1kHz
+//  unsigned int per_value = 499;   // PER register value for 500Hz
+//  unsigned int per_value = 9999;   // PER register value for 25Hz
+  TCA0.SINGLE.PER = per_value;    // Set period register
+  TCA0.SINGLE.CMP1 = per_value;   // Set compare channel match value
+  TCA0.SINGLE.INTCTRL |= bit(5);  // Enable channel 1 compare match interrupt.
+  sei();                          // interrupts terug toelaten
+  digitalWrite(CubeEnable, LOW); 
+
+}
+
+ISR(TCA0_CMP1_vect)
+{  //timer triggers every 1ms
+
+  cli();  // interrupts stoppen tot deze is afgewerkt
+
+  // Lees de toestand van de AAN-UIT knop
+  //CubeAan = !digitalRead(KNOP_AAN_UIT);
+
+  // kijken of de knop "Verander" werd ingedrukt, zoja, verhoog het gekozen patroon met 1
+  KnopVeranderToestand = digitalRead(KNOP_VERANDER);
+  if ((KnopVeranderToestand == LOW) && (KnopVeranderVorigeToestand == HIGH))
+  {
+    GekozenPatroon++;
+    if (GekozenPatroon >= 2)
+      GekozenPatroon = 0;
+  }
+  KnopVeranderVorigeToestand = KnopVeranderToestand;
+
+  if (CubeAan)
+  {
+    digitalWrite(ShiftRegister_RCK, LOW);
+    data_naar_shiftregisters(laag_data[huidige_laag], huidige_laag);
+    digitalWrite(ShiftRegister_RCK, HIGH);
+    huidige_laag++;
+    if (huidige_laag == 8)
+      huidige_laag = 0;
+  }
+  else
+  {
+    digitalWrite(ShiftRegister_RCK, LOW);
+    data_naar_shiftregisters(0xFFFFFFFFFFFFFFFF, 8);  // laag 5 bestaat niet (enkel 0 .. 4), maar zorgt ervoor dat alle FETS uit staan
+    digitalWrite(ShiftRegister_RCK, HIGH);
+  }
+
+  TCA0.SINGLE.INTFLAGS |= bit(5);  // vlag zetten dat de timer interrupt werd afgewerkt
+  sei();                           // interrupts terug toelaten
+}
+ 
+
+void loop()
+{
+  //On();
+  //testLeds();
+  randLed();
+  randLeds();
+
+/*
+  switch (GekozenPatroon)
+  {
+    case 0: testLeds(); break;
+    case 1:
+      randLeds();
+      break;
+      // case 2 : testLeds(); break;
+  }
+  */
+}
+
+//Convert input data to covert 8bit chunks based on row values
+void data_naar_shiftregisters(uint64_t data, int laag_nummer)
+{
+  SPI.transfer(laag_selectie[laag_nummer]);
+
+  for (uint8_t i = 0; i < 8; i++)
+  {
+    SPI.transfer(data & 0xFF);
+    data = data >> 8;
+  }
+}
+
+void On()
+{
+  for (int i = 0; i < 8; i++)
+    laag_data[i] = 0xffffffffffffffffffff;
+  delay(5000);
+}
+
+void reset()
+{
+  for (int i = 0; i < 8; i++)
+    laag_data[i] = 0;
+}
+
+void pixelSet(uint8_t x, uint8_t y, uint8_t z)
+{
+  uint64_t seed = 1;
+  laag_data[z] = laag_data[z] | (seed << ((y * 8) + (7 - x)));
+  //Serial.println(tmp,HEX);
+}
+
+void pixelReset(uint8_t x, uint8_t y, uint8_t z)
+{
+  uint64_t seed = 1;
+  laag_data[z] = laag_data[z] & ~(seed << ((y * 8) + (7 - x)));
+  //Serial.println(tmp,HEX);
+}
+
+void testLeds()
+{
+  reset();
+  for (int z = 0; z < 8; z++)
+  {
+    for (int y = 0; y < 8; y++)
+      for (int x = 0; x < 8; x++)
+      {
+        pixelSet(x, y, z);
+        delay(50);
+      }
+  }
+  delay(500);
+}
+
+void randLeds()
+{
+  reset();
+  for (int numLed = 0; numLed < 256; numLed++)
+  {
+    pixelSet(random(0, 1023) % 8, random(0, 1023) % 8, random(0, 1023) % 8);
+    delay(50);
+  }
+}
+
+void randLed()
+{
+  reset();
+  int x, y, z;
+
+  x = random(0, 1023) % 8;
+  y = random(0, 1023) % 8;
+  z = random(0, 1023) % 8;
+  pixelSet(x, y, z);
+
+  for (int numLed = 0; numLed < 256; numLed++)
+  {
+    pixelReset(x, y, z);
+    x = random(0, 1023) % 8;
+    y = random(0, 1023) % 8;
+    z = random(0, 1023) % 8;
+    pixelSet(x, y, z);
+    delay(50);
+  }
+}

@@ -66,3 +66,17 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# KiCad backup files
+*.zip
+*-backups/
+
+# Local preferences
+*.kicad_prl
+
+# Cache
+fp-info-cache
+
+# Temporary files
+*.tmp
+*.bak
