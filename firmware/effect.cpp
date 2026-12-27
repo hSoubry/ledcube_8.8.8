@@ -48,7 +48,8 @@ void effect_stringfly2(char *str)
     // before placing the next character
     for (i = 0; i < 6; i++)
     {
-      if(changePattern) return;
+      if (changePattern)
+        return;
       delay(framedelay_ms);
       shift(AXIS_Y, 1);
     }
@@ -767,7 +768,8 @@ void effect_axis_updown_randsuspend(char axis, int sleep, int invert)
     // Draw the positions and take a nap
     draw_positions_axis(axis, positions, invert);
 
-    if(changePattern) return;
+    if (changePattern)
+      return;
     delay(framedelay_ms);
   }
 
@@ -795,7 +797,8 @@ void effect_axis_updown_randsuspend(char axis, int sleep, int invert)
       }
     }
     draw_positions_axis(axis, positions, invert);
-    if(changePattern) return;
+    if (changePattern)
+      return;
     delay(framedelay_ms);
   }
 }
@@ -1093,7 +1096,8 @@ void effect_smileyspin(char bitmap)
           }
         }
       }
-      if(changePattern) return;
+      if (changePattern)
+        return;
       delay(framedelay_ms);
       fill(0x00);
     }
@@ -1243,12 +1247,12 @@ void effect_pathmove(const unsigned char *path)
     clrvoxel(((path[0] >> 4) & 0x0f), (path[0] & 0x0f), i);
 }
 
-void effect_rand_patharound(int iterations, int _delay)
+void effect_rand_patharound()
 {
   int z, dz, i;
   z = 4;
 
-  for (i = 0; i < iterations; i++)
+  while (!changePattern)
   {
     dz = ((rand() % 3) - 1);
     z += dz;
@@ -1260,8 +1264,8 @@ void effect_rand_patharound(int iterations, int _delay)
       z = 0;
 
     effect_pathmove(path_outer);
-    setvoxel(0, 7, z);
-    delay(_delay);
+    setvoxel(7, 0, z);
+    delay(framedelay_ms);
   }
 }
 
@@ -1328,12 +1332,12 @@ void effect_path_text(char *str)
     }
 }
 
-void effect_path_bitmap(int _delay, char bitmap, int iterations)
+void effect_path_bitmap(char bitmap)
 {
   int z, i, ii;
   z = 4;
 
-  for (i = 0; i < iterations; i++)
+  while (!changePattern)
   {
     for (ii = 0; ii < 8; ii++)
     {
@@ -1341,26 +1345,38 @@ void effect_path_bitmap(int _delay, char bitmap, int iterations)
       {
         if (font_getbitmappixel(bitmap, (7 - z), ii))
         {
-          setvoxel(0, 7, z);
+          setvoxel(7, 0, z);
         }
         else
         {
-          clrvoxel(0, 7, z);
+          clrvoxel(7, 0, z);
         }
       }
-      delay(_delay);
+      if (changePattern)
+        return;
+      delay(framedelay_ms);
       effect_pathmove(path_outer);
+    }
+
+    for (z = 0; z < 8; z++)
+    {
+      clrvoxel(7, 0, z);
     }
 
     for (ii = 0; ii < 20; ii++)
     {
-      delay(_delay);
+      if (changePattern)
+        return;
+      delay(framedelay_ms);
       effect_pathmove(path_outer);
     }
   }
   for (ii = 0; ii < 10; ii++)
   {
     delay(_delay);
+    if (changePattern)
+      return;
+    delay(framedelay_ms);
     effect_pathmove(path_outer);
   }
 }
