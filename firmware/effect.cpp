@@ -1373,7 +1373,6 @@ void effect_path_bitmap(char bitmap)
   }
   for (ii = 0; ii < 10; ii++)
   {
-    delay(_delay);
     if (changePattern)
       return;
     delay(framedelay_ms);
