@@ -3,8 +3,8 @@
 #include "font.h"
 #include <math.h>
 
-const unsigned char path_outer[29] = {28, 0x70,0x71,0x72,0x73,0x74,0x75,0x76,0x77,0x67,0x57,0x47,0x37,0x27,0x17,0x07,0x06,0x05,0x04,0x03,0x02,0x01,0x00,0x10,0x20,0x30,0x40,0x50,0x60};
-const unsigned char path_circle[17] = {16,  0x04,0x03,0x12,0x21,0x30,0x40,0x51,0x62,0x73,0x74,0x65,0x56,0x47,0x37,0x26,0x15}; // circle, len 16
+const unsigned char path_outer[29] = {28, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x67, 0x57, 0x47, 0x37, 0x27, 0x17, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01, 0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60};
+const unsigned char path_circle[17] = {16, 0x04, 0x03, 0x12, 0x21, 0x30, 0x40, 0x51, 0x62, 0x73, 0x74, 0x65, 0x56, 0x47, 0x37, 0x26, 0x15}; // circle, len 16
 
 void effect_test(void)
 {
@@ -69,7 +69,8 @@ void effect_planboing(int plane)
     fill(0x00);
     setplane(plane, i);
     delay(framedelay_ms);
-    if(changePattern) break;
+    if (changePattern)
+      break;
   }
 
   for (i = 7; i >= 0; i--)
@@ -77,7 +78,8 @@ void effect_planboing(int plane)
     fill(0x00);
     setplane(plane, i);
     delay(framedelay_ms);
-    if(changePattern) break;
+    if (changePattern)
+      break;
   }
 }
 
@@ -119,35 +121,36 @@ void effect_blinky2()
 void effect_box_shrink_grow(int rot, int flip)
 {
   int x, i, xyz;
-//	while(!changePattern)
-// {
-    for (i = 0; i < 16; i++)
-    {
-      xyz = 7 - i;  // This reverses counter i between 0 and 7.
-      if (i > 7)
-        xyz = i - 8;  // at i > 7, i 8-15 becomes xyz 0-7.
+  //	while(!changePattern)
+  // {
+  for (i = 0; i < 16; i++)
+  {
+    xyz = 7 - i; // This reverses counter i between 0 and 7.
+    if (i > 7)
+      xyz = i - 8; // at i > 7, i 8-15 becomes xyz 0-7.
 
-      fill(0x00);
-      //delay(1);
-      cli();  // disable interrupts while the cube is being rotated
-      box_wireframe(0, 0, 0, xyz, xyz, xyz);
+    fill(0x00);
+    // delay(1);
+    cli(); // disable interrupts while the cube is being rotated
+    box_wireframe(0, 0, 0, xyz, xyz, xyz);
 
-      if (flip > 0)  // upside-down
-        mirror_z();
+    if (flip > 0) // upside-down
+      mirror_z();
 
-      if (rot == 1 || rot == 3)
-        mirror_y();
+    if (rot == 1 || rot == 3)
+      mirror_y();
 
-      if (rot == 2 || rot == 3)
-        mirror_x();
+    if (rot == 2 || rot == 3)
+      mirror_x();
 
-      sei();  // enable interrupts
-      delay(framedelay_ms);
-      fill(0x00);
+    sei(); // enable interrupts
+    delay(framedelay_ms);
+    fill(0x00);
 
-      if(changePattern) break;
-    }
-//  }
+    if (changePattern)
+      break;
+  }
+  //  }
 }
 
 // Creates a wireframe box that shrinks or grows out from the center of the cube.
@@ -167,7 +170,6 @@ void effect_box_woopwoop(int grow)
     fill(0x00);
   }
 }
-
 
 // Send a voxel flying from one side of the cube to the other
 // If its at the bottom, send it to the top..
@@ -213,7 +215,7 @@ void sendplane_rand_z(unsigned char z, int wait)
       // Send the voxel flying
       sendvoxel_z(x, y, z);
       delay(wait);
-      loop--;  // one down, loop-- to go. when this hits 0, the loop exits.
+      loop--; // one down, loop-- to go. when this hits 0, the loop exits.
     }
   }
 }
@@ -265,15 +267,14 @@ void sendvoxels_rand_z()
   }
 }
 
-
 // Big ugly function :p but it looks pretty
 void boingboing(unsigned char mode, unsigned char drawmode)
 {
-  fill(0x00);  // Blank the cube
+  fill(0x00); // Blank the cube
 
-  int x, y, z;     // Current coordinates for the point
-  int dx, dy, dz;  // Direction of movement
-  int lol, i;      // lol?
+  int x, y, z;    // Current coordinates for the point
+  int dx, dy, dz; // Direction of movement
+  int lol, i;     // lol?
   unsigned char crash_x, crash_y, crash_z;
 
   y = rand() % 8;
@@ -297,7 +298,6 @@ void boingboing(unsigned char mode, unsigned char drawmode)
     crash_x = 0;
     crash_y = 0;
     crash_z = 0;
-
 
     // Let's mix things up a little:
     if (rand() % 3 == 0)
@@ -550,8 +550,8 @@ void boingboing(unsigned char mode, unsigned char drawmode)
     // mode bit 1 sets corner avoid enable
     if (mode | 0x02)
     {
-      if (  // We are in one of 8 corner positions
-        (x == 0 && y == 0 && z == 0) || (x == 0 && y == 0 && z == 7) || (x == 0 && y == 7 && z == 0) || (x == 0 && y == 7 && z == 7) || (x == 7 && y == 0 && z == 0) || (x == 7 && y == 0 && z == 7) || (x == 7 && y == 7 && z == 0) || (x == 7 && y == 7 && z == 7))
+      if ( // We are in one of 8 corner positions
+          (x == 0 && y == 0 && z == 0) || (x == 0 && y == 0 && z == 7) || (x == 0 && y == 7 && z == 0) || (x == 0 && y == 7 && z == 7) || (x == 7 && y == 0 && z == 0) || (x == 7 && y == 0 && z == 7) || (x == 7 && y == 7 && z == 0) || (x == 7 && y == 7 && z == 7))
       {
         // At this point, the voxel would bounce
         // back and forth between this corner,
@@ -591,24 +591,23 @@ void boingboing(unsigned char mode, unsigned char drawmode)
     if (z == 7 && dz == 1)
       dz = -1;
 
-
     // Finally, move the voxel.
     x = x + dx;
     y = y + dy;
     z = z + dz;
 
-    if (drawmode == 0x01)  // show one voxel at time
+    if (drawmode == 0x01) // show one voxel at time
     {
       setvoxel(x, y, z);
       delay(framedelay_ms);
       clrvoxel(x, y, z);
     }
-    else if (drawmode == 0x02)  // flip the voxel in question
+    else if (drawmode == 0x02) // flip the voxel in question
     {
       flpvoxel(x, y, z);
       delay(framedelay_ms);
     }
-    if (drawmode == 0x03)  // draw a snake
+    if (drawmode == 0x03) // draw a snake
     {
       for (i = 7; i >= 0; i--)
       {
@@ -714,7 +713,6 @@ void effect_z_updown()
 
     delay(framedelay_ms * 4);
 
-
     for (y = 0; y < 32; y++)
     {
       destinations[rand() % 64] = rand() % 8;
@@ -750,7 +748,7 @@ void effect_axis_updown_randsuspend(char axis, int sleep, int invert)
   // Set 64 random positions
   for (i = 0; i < 64; i++)
   {
-    positions[i] = 0;  // Set all starting positions to 0
+    positions[i] = 0; // Set all starting positions to 0
     destinations[i] = rand() % 8;
   }
 
@@ -829,7 +827,6 @@ void draw_positions_axis(char axis, unsigned char positions[64], int invert)
   }
 }
 
-
 void effect_boxside_randsend_parallel(char axis, int origin, int mode)
 {
   int i;
@@ -902,7 +899,6 @@ void effect_boxside_randsend_parallel(char axis, int origin, int mode)
   }
 }
 
-
 // Light all leds layer by layer,
 // then unset layer by layer
 void effect_loadbar(int _delay)
@@ -930,7 +926,6 @@ void effect_loadbar(int _delay)
   }
 }
 
-
 // Set n number of voxels at random positions
 void effect_random_sparkle_flash(int iterations, int voxels)
 {
@@ -955,13 +950,15 @@ void effect_random_sparkle(void)
   for (i = 1; i < 20; i++)
   {
     effect_random_sparkle_flash(5, i);
-    if(changePattern) break;
+    if (changePattern)
+      break;
   }
 
   for (i = 20; i >= 1; i--)
   {
     effect_random_sparkle_flash(5, i);
-    if(changePattern) break;
+    if (changePattern)
+      break;
   }
 }
 
@@ -1048,7 +1045,7 @@ void effect_wormsqueeze(int size, int axis, int direction)
 
 void effect_smileyspin(int count, int _delay, char bitmap)
 {
-  unsigned char dybde[] = { 0, 1, 2, 3, 4, 5, 6, 7, 1, 1, 2, 3, 4, 5, 6, 6, 2, 2, 3, 3, 4, 4, 5, 5, 3, 3, 3, 3, 4, 4, 4, 4 };
+  unsigned char dybde[] = {0, 1, 2, 3, 4, 5, 6, 7, 1, 1, 2, 3, 4, 5, 6, 6, 2, 2, 3, 3, 4, 4, 5, 5, 3, 3, 3, 3, 4, 4, 4, 4};
   int d = 0;
   int flip = 0;
   int x, y, off;
@@ -1136,7 +1133,6 @@ void effect_smileyspin(int count, int _delay, char bitmap)
       fill(0x00);
     }
 
-
     flip = 0;
     d = 0;
     off = 0;
@@ -1221,7 +1217,6 @@ void effect_smileyspin(int count, int _delay, char bitmap)
   }
 }
 
-
 void effect_pathmove(const unsigned char *path)
 {
   int i, z, length;
@@ -1229,7 +1224,7 @@ void effect_pathmove(const unsigned char *path)
 
   length = path[0];
 
-  for (i = (length ); i >= 2; i--)
+  for (i = (length); i >= 2; i--)
   {
     for (z = 0; z < 8; z++)
     {
@@ -1280,7 +1275,7 @@ void effect_pathspiral()
   }
 }
 
-void effect_path_text(int _delay, char *str)
+void effect_path_text(char *str)
 {
   int z, i, ii;
   z = 4;
@@ -1294,7 +1289,6 @@ void effect_path_text(int _delay, char *str)
 
     for (ii = 0; ii < 5; ii++)
     {
-      //stripe = pgm_read_byte(&font[(chr*5)+ii]);
       stripe = chr[ii];
 
       for (z = 0; z < 8; z++)
@@ -1308,16 +1302,21 @@ void effect_path_text(int _delay, char *str)
           clrvoxel(7, 0, z);
         }
       }
-      delay(_delay);
+      delay(framedelay_ms);
       effect_pathmove(path_outer);
     }
+    
+    for (z = 0; z < 8; z++)
+    {
+      clrvoxel(7, 0, z);
+    }
 
-    delay(_delay);
+    delay(framedelay_ms);
     effect_pathmove(path_outer);
   }
   for (i = 0; i < 28; i++)
   {
-    delay(_delay);
+    delay(framedelay_ms);
     effect_pathmove(path_outer);
   }
 }
@@ -1359,158 +1358,157 @@ void effect_path_bitmap(int _delay, char bitmap, int iterations)
   }
 }
 
-void fireworks (int n)
+void fireworks(int n)
 {
-	fill(0x00);
+  fill(0x00);
 
-	int i,f,e;
+  int i, f, e;
 
-	float origin_x = 3;
-	float origin_y = 3;
-	float origin_z = 3;
+  float origin_x = 3;
+  float origin_y = 3;
+  float origin_z = 3;
 
-	int rand_y, rand_x, rand_z;
+  int rand_y, rand_x, rand_z;
 
-	float slowrate, gravity;
+  float slowrate, gravity;
 
-	// Particles and their position, x,y,z and their movement, dx, dy, dz
-	float particles[n][6];
+  // Particles and their position, x,y,z and their movement, dx, dy, dz
+  float particles[n][6];
 
-	while ( !changePattern)
-	{
+  while (!changePattern)
+  {
 
-		origin_x = 2 + rand()%4;
-		origin_y = 2 + rand()%4;
-		origin_z = 5 + rand()%2;
-		//origin_z +=5;
-    //origin_x +=2;
-    //origin_y +=2;
+    origin_x = 2 + rand() % 4;
+    origin_y = 2 + rand() % 4;
+    origin_z = 5 + rand() % 2;
+    // origin_z +=5;
+    // origin_x +=2;
+    // origin_y +=2;
 
-		// shoot a particle up in the air
-		for (e=0;e<origin_z;++e)
-		{
-			setvoxel(origin_x,origin_y,e);
-			delay((framedelay_ms * 5 + framedelay_ms * e) / 5);
-			fill(0x00);
-		}
+    // shoot a particle up in the air
+    for (e = 0; e < origin_z; ++e)
+    {
+      setvoxel(origin_x, origin_y, e);
+      delay((framedelay_ms * 5 + framedelay_ms * e) / 5);
+      fill(0x00);
+    }
 
-		// Fill particle array
-		for (f=0; f<n; ++f)
-		{
-			// Position
-			particles[f][0] = origin_x;
-			particles[f][1] = origin_y;
-			particles[f][2] = origin_z;
-			
-			rand_x = rand()%200;
-			rand_y = rand()%200;
-			rand_z = rand()%200;
+    // Fill particle array
+    for (f = 0; f < n; ++f)
+    {
+      // Position
+      particles[f][0] = origin_x;
+      particles[f][1] = origin_y;
+      particles[f][2] = origin_z;
 
-			// Movement
-			particles[f][3] = 1-(float)rand_x/100; // dx
-			particles[f][4] = 1-(float)rand_y/100; // dy
-			particles[f][5] = 1-(float)rand_z/100; // dz
-		}
+      rand_x = rand() % 200;
+      rand_y = rand() % 200;
+      rand_z = rand() % 200;
 
-		// explode
-		for (e=0; e<25; ++e)
-		{
-			slowrate = 1+tan((e+0.1)/20)*10;
-			
-			gravity = tan((e+0.1)/20)/2;
+      // Movement
+      particles[f][3] = 1 - (float)rand_x / 100; // dx
+      particles[f][4] = 1 - (float)rand_y / 100; // dy
+      particles[f][5] = 1 - (float)rand_z / 100; // dz
+    }
 
-			for (f=0; f<n; ++f)
-			{
-				particles[f][0] += particles[f][3]/slowrate;
-				particles[f][1] += particles[f][4]/slowrate;
-				particles[f][2] += particles[f][5]/slowrate;
-				particles[f][2] -= gravity;
+    // explode
+    for (e = 0; e < 25; ++e)
+    {
+      slowrate = 1 + tan((e + 0.1) / 20) * 10;
 
-				setvoxel(particles[f][0],particles[f][1],particles[f][2]);
-			}
-			delay(framedelay_ms);
-			fill(0x00);
-		}
-	}
+      gravity = tan((e + 0.1) / 20) / 2;
+
+      for (f = 0; f < n; ++f)
+      {
+        particles[f][0] += particles[f][3] / slowrate;
+        particles[f][1] += particles[f][4] / slowrate;
+        particles[f][2] += particles[f][5] / slowrate;
+        particles[f][2] -= gravity;
+
+        setvoxel(particles[f][0], particles[f][1], particles[f][2]);
+      }
+      delay(framedelay_ms);
+      fill(0x00);
+    }
+  }
 }
 
-int totty_sin(unsigned char LUT[65],int sin_of)
+int totty_sin(unsigned char LUT[65], int sin_of)
 {
-	unsigned char inv=0;
-	if (sin_of<0)
-	{
-		sin_of=-sin_of;
-		inv=1;
-	}
-	sin_of&=0x7f; //127
-	if (sin_of>64)
-	{
-		sin_of-=64;
-		inv=1-inv;
-	}
-	if (inv)
-		return -LUT[sin_of];
-	else
-		return LUT[sin_of];
+  unsigned char inv = 0;
+  if (sin_of < 0)
+  {
+    sin_of = -sin_of;
+    inv = 1;
+  }
+  sin_of &= 0x7f; // 127
+  if (sin_of > 64)
+  {
+    sin_of -= 64;
+    inv = 1 - inv;
+  }
+  if (inv)
+    return -LUT[sin_of];
+  else
+    return LUT[sin_of];
 }
 
 void init_LUT(unsigned char LUT[65])
 {
-	unsigned char i;
-	float sin_of,sine;
-	for (i=0;i<65;++i)
-	{
-		sin_of=i*PI/64; // Just need half a sin wave
-		sine=sin(sin_of);
-		// Use 181.0 as this squared is <32767, so we can multiply two sin or cos without overflowing an int.
-		LUT[i]=sine*181.0;
-	}
+  unsigned char i;
+  float sin_of, sine;
+  for (i = 0; i < 65; ++i)
+  {
+    sin_of = i * PI / 64; // Just need half a sin wave
+    sine = sin(sin_of);
+    // Use 181.0 as this squared is <32767, so we can multiply two sin or cos without overflowing an int.
+    LUT[i] = sine * 181.0;
+  }
 }
 
 void quad_ripples()
 {
-	// 16 values for square root of a^2+b^2.  index a*4+b = 10*sqrt
-	// This gives the distance to 3.5,3.5 from the point
-	unsigned char sqrt_LUT[]={49,43,38,35,43,35,29,26,38,29,21,16,35,25,16,7};
-	//LUT_START // Macro from new tottymath.  Commented and replaced with full code
-	unsigned char LUT[65];
-	init_LUT(LUT);
-	int i=0;
-	unsigned char x,y,height,distance;
-	while (!changePattern)
-	{
-		fill(0x00);
-		for (x=0;x<4;++x)
-			for(y=0;y<4;++y)
-			{
-				// x+y*4 gives no. from 0-15 for sqrt_LUT
-				distance=sqrt_LUT[x+y*4];// distance is 0-50 roughly
-				// height is sin of distance + iteration*4
-				//height=4+(LUT,distance+i)/52;
-				height=(196+totty_sin(LUT,distance+i))/49;
-				// Use 4-way mirroring to save on calculations
-				setvoxel(x,y,height);
-				setvoxel(7-x,y,height);
-				setvoxel(x,7-y,height);
-				setvoxel(7-x,7-y,height);
-				setvoxel(x,y,7-height);
-				setvoxel(7-x,y,7-height);
-				setvoxel(x,7-y,7-height);
-				setvoxel(7-x,7-y,7-height);
-				setvoxel(x,height,y);
-				setvoxel(7-x,height,y);
-				setvoxel(x,height,7-y);
-				setvoxel(7-x,height,7-y);
-				setvoxel(x,7-height,y);
-				setvoxel(7-x,7-height,y);
-				setvoxel(x,7-height,7-y);
-				setvoxel(7-x,7-height,7-y);
-			}
-		delay(framedelay_ms);
+  // 16 values for square root of a^2+b^2.  index a*4+b = 10*sqrt
+  // This gives the distance to 3.5,3.5 from the point
+  unsigned char sqrt_LUT[] = {49, 43, 38, 35, 43, 35, 29, 26, 38, 29, 21, 16, 35, 25, 16, 7};
+  // LUT_START // Macro from new tottymath.  Commented and replaced with full code
+  unsigned char LUT[65];
+  init_LUT(LUT);
+  int i = 0;
+  unsigned char x, y, height, distance;
+  while (!changePattern)
+  {
+    fill(0x00);
+    for (x = 0; x < 4; ++x)
+      for (y = 0; y < 4; ++y)
+      {
+        // x+y*4 gives no. from 0-15 for sqrt_LUT
+        distance = sqrt_LUT[x + y * 4]; // distance is 0-50 roughly
+        // height is sin of distance + iteration*4
+        // height=4+(LUT,distance+i)/52;
+        height = (196 + totty_sin(LUT, distance + i)) / 49;
+        // Use 4-way mirroring to save on calculations
+        setvoxel(x, y, height);
+        setvoxel(7 - x, y, height);
+        setvoxel(x, 7 - y, height);
+        setvoxel(7 - x, 7 - y, height);
+        setvoxel(x, y, 7 - height);
+        setvoxel(7 - x, y, 7 - height);
+        setvoxel(x, 7 - y, 7 - height);
+        setvoxel(7 - x, 7 - y, 7 - height);
+        setvoxel(x, height, y);
+        setvoxel(7 - x, height, y);
+        setvoxel(x, height, 7 - y);
+        setvoxel(7 - x, height, 7 - y);
+        setvoxel(x, 7 - height, y);
+        setvoxel(7 - x, 7 - height, y);
+        setvoxel(x, 7 - height, 7 - y);
+        setvoxel(7 - x, 7 - height, 7 - y);
+      }
+    delay(framedelay_ms);
     i = (i + 4) % 256;
-	}
+  }
 }
-
 
 // ---------------------------------------------------------------
 // Christmas tree
@@ -1520,7 +1518,7 @@ void quad_ripples()
 // Everything is composed in the framebuffer (fb) and copied to the cube in
 // one go with tmp2cube(), so there is no flicker while drawing.
 
-static uint8_t xmas_tree[CUBE_SIZE][CUBE_SIZE];   // [z][y], bit x
+static uint8_t xmas_tree[CUBE_SIZE][CUBE_SIZE]; // [z][y], bit x
 
 // Radius of the cone at height z (z >= 2): 4.5 at z=2 ... 0.75 at z=7
 static float xmas_radius(int z)
@@ -1581,7 +1579,8 @@ static bool xmas_show(unsigned long ms)
   unsigned long end = millis() + ms;
   while (millis() < end)
   {
-    if (changePattern) return false;
+    if (changePattern)
+      return false;
     delay(5);
   }
   return !changePattern;
@@ -1593,7 +1592,8 @@ static bool xmas_grow(void)
   for (int z = 0; z < CUBE_SIZE; z++)
   {
     xmas_draw_tree(z);
-    if (!xmas_show(framedelay_ms * 3)) return false;
+    if (!xmas_show(framedelay_ms * 3))
+      return false;
   }
   return xmas_show(framedelay_ms * 5);
 }
@@ -1608,7 +1608,8 @@ static bool xmas_twinkle(int frames)
 
     // Tip of the tree (top layer) blinks
     if ((n / 4) & 1)
-      for (y = 0; y < CUBE_SIZE; y++) fb[7][y] = 0;
+      for (y = 0; y < CUBE_SIZE; y++)
+        fb[7][y] = 0;
 
     // Random ornaments on the cone
     for (k = 0; k < 6; k++)
@@ -1616,9 +1617,11 @@ static bool xmas_twinkle(int frames)
       x = rand() % 8;
       y = rand() % 8;
       z = 2 + rand() % 5;
-      if (xmas_in_tree(x, y, z)) tmpclrvoxel(x, y, z);
+      if (xmas_in_tree(x, y, z))
+        tmpclrvoxel(x, y, z);
     }
-    if (!xmas_show(framedelay_ms)) return false;
+    if (!xmas_show(framedelay_ms))
+      return false;
   }
   return true;
 }
@@ -1639,7 +1642,8 @@ static bool xmas_garland(int steps)
       y = (int)round(3.5 + r * sin(a));
       tmpsetvoxel(constrain(x, 0, 7), constrain(y, 0, 7), z);
     }
-    if (!xmas_show(framedelay_ms)) return false;
+    if (!xmas_show(framedelay_ms))
+      return false;
   }
   return true;
 }
@@ -1664,12 +1668,14 @@ static bool xmas_snow(int steps)
     xmas_draw_tree(7);
     for (i = 0; i < XMAS_FLAKES; i++)
     {
-      if (s % 2 == 0)   // fall every other frame
+      if (s % 2 == 0) // fall every other frame
       {
         fz[i]--;
-        if (rand() % 3 == 0) fx[i] = constrain(fx[i] + (rand() % 3) - 1, 0, 7);
-        if (rand() % 3 == 0) fy[i] = constrain(fy[i] + (rand() % 3) - 1, 0, 7);
-        if (fz[i] < 0)    // respawn at the top
+        if (rand() % 3 == 0)
+          fx[i] = constrain(fx[i] + (rand() % 3) - 1, 0, 7);
+        if (rand() % 3 == 0)
+          fy[i] = constrain(fy[i] + (rand() % 3) - 1, 0, 7);
+        if (fz[i] < 0) // respawn at the top
         {
           fx[i] = rand() % 8;
           fy[i] = rand() % 8;
@@ -1679,7 +1685,8 @@ static bool xmas_snow(int steps)
       if (!xmas_in_tree(fx[i], fy[i], fz[i]))
         tmpsetvoxel(fx[i], fy[i], fz[i]);
     }
-    if (!xmas_show(framedelay_ms)) return false;
+    if (!xmas_show(framedelay_ms))
+      return false;
   }
   return true;
 }
@@ -1690,9 +1697,13 @@ void effect_xmas_tree(void)
 
   while (!changePattern)
   {
-    if (!xmas_grow())          break;
-    if (!xmas_twinkle(40))     break;
-    if (!xmas_garland(120))    break;
-    if (!xmas_snow(100))       break;
+    if (!xmas_grow())
+      break;
+    if (!xmas_twinkle(40))
+      break;
+    if (!xmas_garland(120))
+      break;
+    if (!xmas_snow(100))
+      break;
   }
 }

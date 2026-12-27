@@ -40,7 +40,7 @@ void effect_smileyspin (int count, int delay, char bitmap);
 void effect_pathmove (unsigned char *path, int length);
 void effect_rand_patharound (int iterations, int delay);
 void effect_pathspiral ();
-void effect_path_text (int delay, char *str);
+void effect_path_text (char *str);
 void effect_path_bitmap (int delay, char bitmap, int iterations);
 void effect_wormsqueeze (int size, int axis, int direction);
 

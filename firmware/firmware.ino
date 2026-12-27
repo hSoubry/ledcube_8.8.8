@@ -60,6 +60,8 @@ volatile unsigned long lastPatternChange = 0;  // millis() of the last pattern c
 
 volatile bool clientAuthenticated = false;
 
+char effectText[EFFECT_TEXT_MAX_LENGTH + 1] = "Happy2027!";
+
 // ---- Persistent settings (stored in flash via NVS / Preferences) ----
 // The ESP32 has no real EEPROM; Preferences stores key/value pairs in a
 // wear-levelled flash partition, which is the recommended replacement.
@@ -85,6 +87,7 @@ void saveSettings() {
   bool    aut = autoChange;
   bool    rnd = randomOrder;
   uint8_t itv = changeInterval;
+  String text(effectText);
 
   prefs.begin("ledcube", false);  // false = read/write
   if (prefs.getUChar("pattern", 255) != pat)  prefs.putUChar("pattern", pat);
@@ -93,6 +96,7 @@ void saveSettings() {
   if (prefs.getBool("auto", !aut) != aut)     prefs.putBool("auto", aut);
   if (prefs.getBool("random", !rnd) != rnd)   prefs.putBool("random", rnd);
   if (prefs.getUChar("interval", 0) != itv)   prefs.putUChar("interval", itv);
+  if (prefs.getString("text", text) != text)  prefs.putString("text", text);
   prefs.end();
 
   Serial.print("Settings saved: pattern=");
@@ -119,6 +123,7 @@ void loadSettings() {
   bool    aut = prefs.getBool("auto", autoChange);
   bool    rnd = prefs.getBool("random", randomOrder);
   uint8_t itv = prefs.getUChar("interval", changeInterval);
+  String text = prefs.getString("text", effectText);
   prefs.end();
 
   brightness = bri;   // applied to the PWM pin later in setup()
@@ -131,6 +136,7 @@ void loadSettings() {
   autoChange = aut;
   randomOrder = rnd;
   if (itv >= 1 && itv <= 15) changeInterval = itv;
+  text.substring(0, EFFECT_TEXT_MAX_LENGTH).toCharArray(effectText, EFFECT_TEXT_MAX_LENGTH + 1);
   lastPatternChange = millis();
 
   Serial.print("Settings loaded: pattern=");
@@ -203,7 +209,7 @@ const char htmlPage[] PROGMEM = R"rawliteral(
 
   <div class="control">
     <p>Pattern</p>
-    <select id="patternSelect" onchange="sendValue('pattern', this.value)">
+    <select id="patternSelect" onchange="patternChanged(this.value)">
       <option value="0">Rain</option>
       <option value="1">Random Z Up-Down</option>
       <option value="2">Random filler</option>
@@ -233,6 +239,12 @@ const char htmlPage[] PROGMEM = R"rawliteral(
       <option value="26">Quad ripple</option>
       <option value="27">Christmas tree</option>
     </select>
+  </div>
+
+  <div class="control" id="effectTextControl" style="display:none">
+    <p>Effect text</p>
+    <input type="text" id="effectText" maxlength="20" autocomplete="off">
+    <button type="button" onclick="saveEffectText()">Save text</button>
   </div>
 
   <div class="control">
@@ -266,6 +278,23 @@ const char htmlPage[] PROGMEM = R"rawliteral(
       xhr.open("GET", "/set?param=" + name + "&value=" + val, true);
       xhr.send();
     }
+    function updateEffectTextVisibility(pattern) {
+      document.getElementById('effectTextControl').style.display =
+        (pattern == 12 || pattern == 20) ? 'block' : 'none';
+    }
+    function patternChanged(value) {
+      updateEffectTextVisibility(value);
+      sendValue('pattern', value);
+    }
+    function saveEffectText() {
+      var text = document.getElementById('effectText').value;
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "/set?param=text&value=" + encodeURIComponent(text), true);
+      xhr.onload = function() {
+        if (xhr.status != 200) alert("Text must be 20 characters or fewer");
+      };
+      xhr.send();
+    }
     // Fetch current values from the ESP32 and populate the controls on page load
     function loadCurrentValues() {
       fetch('/values')
@@ -278,6 +307,8 @@ const char htmlPage[] PROGMEM = R"rawliteral(
           document.getElementById('framerateValue').innerText = data.framerate;
 
           document.getElementById('patternSelect').value = data.pattern;
+          document.getElementById('effectText').value = data.effectText;
+          updateEffectTextVisibility(data.pattern);
 
           document.getElementById('autoCheck').checked = (data.auto == 1);
           document.getElementById('randomCheck').checked = (data.random == 1);
@@ -293,6 +324,7 @@ const char htmlPage[] PROGMEM = R"rawliteral(
         .then(data => {
           var sel = document.getElementById('patternSelect');
           if (data.auto == 1 && document.activeElement !== sel) sel.value = data.pattern;
+          if (data.auto == 1) updateEffectTextVisibility(data.pattern);
         })
         .catch(err => {});
     }
@@ -311,8 +343,28 @@ void handleRoot() {
   server.send(200, "text/html", htmlPage);
 }
 
+String jsonEscape(const char *text) {
+  String escaped;
+  escaped.reserve(EFFECT_TEXT_MAX_LENGTH * 2);
+  for (const char *p = text; *p; p++) {
+    if (*p == '"' || *p == '\\') {
+      escaped += '\\';
+      escaped += *p;
+    } else if (*p == '\n') {
+      escaped += "\\n";
+    } else if (*p == '\r') {
+      escaped += "\\r";
+    } else if (*p == '\t') {
+      escaped += "\\t";
+    } else {
+      escaped += *p;
+    }
+  }
+  return escaped;
+}
+
 // Returns current state as JSON, e.g.
-// {"brightness":128,"framerate":60,"pattern":2,"auto":0,"random":0,"interval":5}
+// {"brightness":128,"framerate":60,"pattern":2,"auto":0,"random":0,"interval":5,"effectText":"..."}
 void handleValues() {
 
   String json = "{\"brightness\":" + String(brightness) +
@@ -320,7 +372,8 @@ void handleValues() {
                 ",\"pattern\":" + String(patternIndex) +
                 ",\"auto\":" + String(autoChange ? 1 : 0) +
                 ",\"random\":" + String(randomOrder ? 1 : 0) +
-                ",\"interval\":" + String(changeInterval) + "}";
+                ",\"interval\":" + String(changeInterval) +
+                ",\"effectText\":\"" + jsonEscape(effectText) + "\"}";
 
   server.send(200, "application/json", json);
   Serial.println(json);
@@ -331,7 +384,20 @@ void handleSet() {
     String param = server.arg("param");
     int val = server.arg("value").toInt();
 
-    if (param == "brightness") {
+    if (param == "text") {
+      String text = server.arg("value");
+      if (text.length() > EFFECT_TEXT_MAX_LENGTH) {
+        server.send(400, "text/plain", "Text is too long");
+        return;
+      }
+      text.toCharArray(effectText, EFFECT_TEXT_MAX_LENGTH + 1);
+      prefs.begin("ledcube", false);
+      prefs.putString("text", text);
+      prefs.end();
+      changePattern = true;
+      Serial.print("Effect text updated to: ");
+      Serial.println(effectText);
+    } else if (param == "brightness") {
       brightness = constrain(val, 0, 255);
       Serial.print("Brightness updated to: ");
       Serial.println(brightness);

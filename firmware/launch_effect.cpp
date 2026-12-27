@@ -93,7 +93,7 @@ void launch_effect(int effect)
 
 
     case 12:
-      effect_stringfly2("Happy2027!");
+      effect_stringfly2(effectText);
       break;
 
     case 13:
@@ -146,7 +146,7 @@ void launch_effect(int effect)
       break;
 
     case 20:
-      effect_path_text(100, "Merry Xmas!");
+      effect_path_text(effectText);
       break;
 
     case 21:
