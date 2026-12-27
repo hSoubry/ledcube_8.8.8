@@ -37,7 +37,6 @@ void effect_loadbar(int delay);
 
 void effect_boxside_randsend_parallel (char axis, int origin, int mode);
 void effect_smileyspin (char bitmap);
-void effect_pathmove (unsigned char *path, int length);
 void effect_rand_patharound (void);
 void effect_pathspiral (void);
 void effect_path_text (char *str);
