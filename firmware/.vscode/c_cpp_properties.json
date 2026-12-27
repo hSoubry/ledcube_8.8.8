@@ -4,7 +4,7 @@
       "name": "Arduino",
       "includePath": [
         "C:\\Users\\henk\\Documents\\Arduino\\libraries/**",
-        "C:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8/**",
+        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware/**",
         "C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32-libs\\3.3.12\\include/**",
         "C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32-libs\\3.3.12\\dio_qspi\\include/**",
         "C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.12\\cores\\esp32/**",
@@ -44,7 +44,7 @@
         "-DCORE_DEBUG_LEVEL=0",
         "-DARDUINO_USB_CDC_ON_BOOT=0",
         "@C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32-libs\\3.3.12/flags/defines",
-        "-IC:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8",
+        "-IC:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware",
         "-iprefix",
         "C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32-libs\\3.3.12/include/",
         "@C:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\tools\\esp32-libs\\3.3.12/flags/includes",
@@ -60,11 +60,11 @@
         "-IC:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.12\\libraries\\AsyncUDP\\src",
         "-IC:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.12\\libraries\\Preferences\\src",
         "-IC:\\Users\\henk\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\3.3.12\\libraries\\Hash\\src",
-        "@C:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8\\build/build_opt.h",
-        "@C:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8\\build/file_opts",
-        "C:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8\\build\\sketch\\Ledcube_8x8x8.ino.cpp",
+        "@C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build/build_opt.h",
+        "@C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build/file_opts",
+        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\draw.cpp",
         "-o",
-        "C:\\Users\\henk\\OneDrive\\Documents\\Arduino\\Sketches\\VS Code test\\Ledcube_8x8x8\\build\\sketch\\Ledcube_8x8x8.ino.cpp.o"
+        "C:\\Users\\henk\\OneDrive\\Documents\\GitHub\\ledcube_8.8.8\\firmware\\build\\sketch\\draw.cpp.o"
       ],
       "defines": [
         "F_CPU=240000000L",

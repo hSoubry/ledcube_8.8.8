@@ -3,6 +3,9 @@
 #include "font.h"
 #include <math.h>
 
+const unsigned char path_outer[29] = {28, 0x70,0x71,0x72,0x73,0x74,0x75,0x76,0x77,0x67,0x57,0x47,0x37,0x27,0x17,0x07,0x06,0x05,0x04,0x03,0x02,0x01,0x00,0x10,0x20,0x30,0x40,0x50,0x60};
+const unsigned char path_circle[17] = {16,  0x04,0x03,0x12,0x21,0x30,0x40,0x51,0x62,0x73,0x74,0x65,0x56,0x47,0x37,0x26,0x15}; // circle, len 16
+
 void effect_test(void)
 {
 
@@ -1219,12 +1222,14 @@ void effect_smileyspin(int count, int _delay, char bitmap)
 }
 
 
-void effect_pathmove(unsigned char *path, int length)
+void effect_pathmove(const unsigned char *path)
 {
-  int i, z;
+  int i, z, length;
   unsigned char state;
 
-  for (i = (length - 1); i >= 1; i--)
+  length = path[0];
+
+  for (i = (length ); i >= 2; i--)
   {
     for (z = 0; z < 8; z++)
     {
@@ -1241,9 +1246,6 @@ void effect_rand_patharound(int iterations, int _delay)
 {
   int z, dz, i;
   z = 4;
-  unsigned char path[28];
-
-  font_getpath(0, path, 28);
 
   for (i = 0; i < iterations; i++)
   {
@@ -1256,7 +1258,7 @@ void effect_rand_patharound(int iterations, int _delay)
     if (z < 0)
       z = 0;
 
-    effect_pathmove(path, 28);
+    effect_pathmove(path_outer);
     setvoxel(0, 7, z);
     delay(_delay);
   }
@@ -1267,18 +1269,12 @@ void effect_pathspiral()
   int z, i;
   z = 4;
   i = 0;
-  //int iterations = 100;
 
-  unsigned char path[16];
-
-  font_getpath(1, path, 16);
-
-  //for (i = 0; i < iterations; i++)
   while (!changePattern)
   {
     setvoxel(4, 0, i);
     delay(framedelay_ms);
-    effect_pathmove(path, 28);
+    effect_pathmove(path_circle);
     i++;
     i = i % 8;
   }
@@ -1288,17 +1284,12 @@ void effect_path_text(int _delay, char *str)
 {
   int z, i, ii;
   z = 4;
-  unsigned char path[28];
-  font_getpath(0, path, 28);
 
   unsigned char chr[5];
   unsigned char stripe;
 
   while (*str)
   {
-    //charfly(*str++, direction, axis, mode, delay);
-
-
     font_getchar(*str++, chr);
 
     for (ii = 0; ii < 5; ii++)
@@ -1310,24 +1301,24 @@ void effect_path_text(int _delay, char *str)
       {
         if ((stripe >> (7 - z)) & 0x01)
         {
-          setvoxel(0, 7, z);
+          setvoxel(7, 0, z);
         }
         else
         {
-          clrvoxel(0, 7, z);
+          clrvoxel(7, 0, z);
         }
       }
-      effect_pathmove(path, 28);
       delay(_delay);
+      effect_pathmove(path_outer);
     }
 
-    effect_pathmove(path, 28);
     delay(_delay);
+    effect_pathmove(path_outer);
   }
   for (i = 0; i < 28; i++)
   {
-    effect_pathmove(path, 28);
     delay(_delay);
+    effect_pathmove(path_outer);
   }
 }
 
@@ -1335,8 +1326,6 @@ void effect_path_bitmap(int _delay, char bitmap, int iterations)
 {
   int z, i, ii;
   z = 4;
-  unsigned char path[28];
-  font_getpath(0, path, 28);
 
   for (i = 0; i < iterations; i++)
   {
@@ -1354,19 +1343,19 @@ void effect_path_bitmap(int _delay, char bitmap, int iterations)
         }
       }
       delay(_delay);
-      effect_pathmove(path, 28);
+      effect_pathmove(path_outer);
     }
 
     for (ii = 0; ii < 20; ii++)
     {
       delay(_delay);
-      effect_pathmove(path, 28);
+      effect_pathmove(path_outer);
     }
   }
   for (ii = 0; ii < 10; ii++)
   {
     delay(_delay);
-    effect_pathmove(path, 28);
+    effect_pathmove(path_outer);
   }
 }
 
