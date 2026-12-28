@@ -1244,7 +1244,7 @@ void effect_pathmove(const unsigned char *path)
     }
   }
   for (i = 0; i < 8; i++)
-    clrvoxel(((path[0] >> 4) & 0x0f), (path[0] & 0x0f), i);
+    clrvoxel(((path[1] >> 4) & 0x0f), (path[1] & 0x0f), i);
 }
 
 void effect_rand_patharound()
@@ -1316,11 +1316,6 @@ void effect_path_text(char *str)
       effect_pathmove(path_outer);
     }
 
-    for (z = 0; z < 8; z++)
-    {
-      clrvoxel(7, 0, z);
-    }
-
     delay(framedelay_ms);
     effect_pathmove(path_outer);
   }
@@ -1356,11 +1351,6 @@ void effect_path_bitmap(char bitmap)
         return;
       delay(framedelay_ms);
       effect_pathmove(path_outer);
-    }
-
-    for (z = 0; z < 8; z++)
-    {
-      clrvoxel(7, 0, z);
     }
 
     for (ii = 0; ii < 20; ii++)
