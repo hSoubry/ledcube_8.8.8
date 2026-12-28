@@ -54,7 +54,7 @@ volatile bool changePattern = false;
 // Automatic pattern change
 volatile bool autoChange = false;            // cycle through patterns automatically
 volatile bool randomOrder = false;           // false = follow the list, true = random
-volatile uint8_t changeInterval = 5;         // seconds between changes (1..15)
+volatile uint8_t changeInterval = 15;        // seconds between changes (5..60)
 volatile int userPattern = 0;                // last pattern picked by the user (this one is saved)
 volatile unsigned long lastPatternChange = 0;  // millis() of the last pattern change
 
@@ -135,7 +135,7 @@ void loadSettings() {
   }
   autoChange = aut;
   randomOrder = rnd;
-  if (itv >= 1 && itv <= 15) changeInterval = itv;
+  if (itv >= 5 && itv <= 60) changeInterval = itv;
   text.substring(0, EFFECT_TEXT_MAX_LENGTH).toCharArray(effectText, EFFECT_TEXT_MAX_LENGTH + 1);
   lastPatternChange = millis();
 
@@ -226,13 +226,13 @@ const char htmlPage[] PROGMEM = R"rawliteral(
       <option value="13">Game of Life</option>
       <option value="14">Beam up, beam down</option>
       <option value="15">Growing snake</option>
-      <option value="16">Rotating arrow CW</option>
+      <option value="16">Rotating Smilly</option>
       <option value="17">Spiral</option>
       <option value="18">Running arrow</option>
-      <option value="19">Rotating emoii</option>
+      <option value="19">Rotating Omega</option>
       <option value="20">Running text</option>
       <option value="21">Wave</option>
-      <option value="22">Rotating arrow CCW</option>
+      <option value="22">Rotating arrow</option>
       <option value="23">Sparkle</option>
       <option value="24">Snake</option>
       <option value="25">Fireworks</option>
@@ -263,7 +263,7 @@ const char htmlPage[] PROGMEM = R"rawliteral(
 
   <div class="control">
     <p>Change pattern every: <span id="intervalValue">-</span> s</p>
-    <input type="range" min="1" max="15" value="5" id="intervalSlider"
+    <input type="range" min="5" max="60" value="15" id="intervalSlider"
            oninput="updateValue('interval', this.value)"
            onchange="sendValue('interval', this.value)">
   </div>
@@ -444,7 +444,7 @@ void handleSet() {
       Serial.println(randomOrder);
       markSettingsDirty();
     } else if (param == "interval") {
-      if (val < 1 || val > 15) {
+      if (val < 5 || val > 60) {
         server.send(400, "text/plain", "Bad interval");
         return;
       }
